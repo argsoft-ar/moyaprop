@@ -117,7 +117,7 @@ npm run dev
    * **Framework Preset:** `Vite`
 3. Agrega la variable de entorno:
    * `VITE_API_URL`: La URL pública de tu backend en Render (ej. `https://moyaprop-api.onrender.com/api`).
-   * `VITE_WHATSAPP_PHONE`: El teléfono de la inmobiliaria para contacto directo.
+   * *(Opcional)* `VITE_GOOGLE_MAPS_API_KEY`: API Key de Google Maps Embed. Los datos de contacto y WhatsApp se configuran en `client/src/config/brand.config.ts`.
 4. El archivo `client/vercel.json` incluido en el proyecto garantiza que cualquier URL compartida cargue correctamente sin error 404.
 
 ### Backend en Render

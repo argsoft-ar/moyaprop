@@ -54,12 +54,24 @@ export const propertyFilterSchema = z.object({
   maxPrice: z.coerce.number().positive().optional(),
   currency: z.nativeEnum(Currency).optional(),
   bedrooms: z.coerce.number().int().optional(),
-  featured: z.coerce.boolean().optional(),
+  featured: z.preprocess((val) => {
+    if (val === 'true' || val === true) return true;
+    if (val === 'false' || val === false) return false;
+    return undefined;
+  }, z.boolean().optional()),
   search: z.string().optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(12)
 });
 
+export const adminPropertyFilterSchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  status: z.nativeEnum(PropertyStatus).optional(),
+  search: z.string().trim().optional()
+});
+
 export type CreatePropertyDto = z.infer<typeof createPropertySchema>;
 export type UpdatePropertyDto = z.infer<typeof updatePropertySchema>;
 export type PropertyFilterDto = z.infer<typeof propertyFilterSchema>;
+export type AdminPropertyFilterDto = z.infer<typeof adminPropertyFilterSchema>;

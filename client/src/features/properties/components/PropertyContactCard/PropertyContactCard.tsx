@@ -24,9 +24,9 @@ export const PropertyContactCard: React.FC<PropertyContactCardProps> = ({
         <div className={styles.priceNumber}>
           {formatPrice(property.price, property.currency)}
         </div>
-        {property.expenses && property.expenses > 0 && (
+        {Number(property.expenses) > 0 && (
           <span className={styles.expensesText}>
-            + {formatPrice(property.expenses, property.currency)} expensas
+            + {formatPrice(property.expenses!, property.currency)} expensas
           </span>
         )}
       </div>

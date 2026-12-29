@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import { UploadApiResponse } from 'cloudinary';
 import { cloudinary } from '../config/cloudinary.js';
 import { env } from '../config/env.js';
@@ -35,6 +37,34 @@ export class UploadService {
       await cloudinary.uploader.destroy(publicId);
     } catch (error) {
       console.warn(`[WARN] No se pudo eliminar la imagen ${publicId} de Cloudinary:`, error);
+    }
+  }
+
+  static async deleteAsset(publicId: string): Promise<void> {
+    if (!publicId || publicId.startsWith('demo_') || publicId.startsWith('qa_test_')) {
+      return;
+    }
+
+    if (publicId.startsWith('local_')) {
+      const safeName = path.basename(publicId.slice('local_'.length));
+      if (!safeName) return;
+
+      const uploadDir = path.resolve(process.cwd(), 'uploads');
+      const filePath = path.resolve(uploadDir, safeName);
+
+      if (!filePath.startsWith(uploadDir + path.sep)) {
+        console.warn(`[WARN] Intento bloqueado de borrado fuera de uploads/: ${publicId}`);
+        return;
+      }
+
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+      return;
+    }
+
+    if (env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET) {
+      await this.deleteImage(publicId);
     }
   }
 }

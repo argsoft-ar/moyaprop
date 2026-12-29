@@ -73,7 +73,7 @@ Abre `client/src/styles/variables.css` y cambia las dos variables principales:
    cd server
    # En tu .env configura el DATABASE_URL copiado
    npx prisma migrate deploy
-   npm run prisma:seed
+   npm run seed
    ```
    *(Esto crea las tablas y el usuario administrador inicial).*
 
@@ -82,7 +82,7 @@ Abre `client/src/styles/variables.css` y cambia las dos variables principales:
    - Configura las Variables de Entorno:
      - `DATABASE_URL`: La URL de la base de datos PostgreSQL.
      - `JWT_SECRET`: Una clave secreta segura.
-     - `CORS_ORIGIN`: La URL del frontend en Vercel (o el dominio propio del cliente).
+     - `CLIENT_URL`: La URL del frontend en Vercel o dominio propio del cliente (acepta varias URLs separadas por comas).
 
 ---
 
@@ -102,5 +102,5 @@ Abre `client/src/styles/variables.css` y cambia las dos variables principales:
 - [ ] Cambio de contraseña del administrador realizado con el cliente.
 - [ ] Carga de la primera propiedad de prueba completada.
 - [ ] Verificación de los enlaces directos de WhatsApp en celular y computadora.
-- [ ] Prueba de la Ficha Imprimible A4 (`/propiedad/:id/imprimir`).
+- [ ] Prueba de la Ficha Imprimible A4 (`/admin/imprimir/:id`).
 - [ ] Cobro del Setup de Implementación + Primer mes de abono de mantenimiento.

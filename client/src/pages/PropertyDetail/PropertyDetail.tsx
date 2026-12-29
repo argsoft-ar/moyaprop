@@ -39,6 +39,15 @@ export const PropertyDetail: React.FC = () => {
     fetchProperty();
   }, [id]);
 
+  useEffect(() => {
+    if (!property) return;
+    const prevTitle = document.title;
+    document.title = `${property.title} | ${brandConfig.name}`;
+    return () => {
+      document.title = prevTitle;
+    };
+  }, [property]);
+
   if (isLoading) {
     return (
       <div className={styles.loadingWrapper}>
@@ -150,9 +159,12 @@ export const PropertyDetail: React.FC = () => {
               <div className={styles.descriptionBox}>
                 <h3 className={styles.boxTitle}>Descripción del Inmueble</h3>
                 <div className={styles.descriptionText}>
-                  {property.description.split('\n').map((paragraph, idx) => (
-                    <p key={idx}>{paragraph}</p>
-                  ))}
+                  {property.description
+                    .split('\n')
+                    .filter((paragraph) => paragraph.trim().length > 0)
+                    .map((paragraph, idx) => (
+                      <p key={idx}>{paragraph}</p>
+                    ))}
                 </div>
               </div>
 

@@ -75,25 +75,42 @@ export class UploadController {
 
   static async deleteImage(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const publicId = req.params.publicId as string;
+      const rawPublicId = (req.query.publicId as string) || (req.params as any)[0] || req.params.publicId;
 
-      if (publicId.startsWith('local_')) {
-        const filename = publicId.replace('local_', '');
-        const filePath = path.join(process.cwd(), 'uploads', filename);
-        if (fs.existsSync(filePath)) {
-          fs.unlinkSync(filePath);
-        }
-        res.status(200).json({
-          success: true,
-          message: 'Imagen local eliminada'
+      if (!rawPublicId || !rawPublicId.trim()) {
+        res.status(400).json({
+          success: false,
+          message: 'Debe especificarse el publicId de la imagen a eliminar'
         });
         return;
       }
 
-      await UploadService.deleteImage(publicId);
+      let publicId: string;
+      try {
+        publicId = decodeURIComponent(rawPublicId).trim();
+      } catch {
+        res.status(400).json({
+          success: false,
+          message: 'El publicId proporcionado no es válido'
+        });
+        return;
+      }
+
+      if (!publicId) {
+        res.status(400).json({
+          success: false,
+          message: 'Debe especificarse el publicId de la imagen a eliminar'
+        });
+        return;
+      }
+
+      await UploadService.deleteAsset(publicId);
+
       res.status(200).json({
         success: true,
-        message: 'Imagen eliminada de Cloudinary'
+        message: publicId.startsWith('local_')
+          ? 'Imagen local eliminada'
+          : 'Imagen eliminada correctamente'
       });
     } catch (error) {
       next(error);

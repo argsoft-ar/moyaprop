@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Home, Phone, Mail, MapPin, MessageCircle, ShieldCheck } from 'lucide-react';
 import { brandConfig } from '../../../config/brand.config';
 import styles from './Footer.module.css';
@@ -6,6 +7,29 @@ import styles from './Footer.module.css';
 export const Footer: React.FC = () => {
   const whatsappPhone = brandConfig.contact.whatsappPhone;
   const currentYear = new Date().getFullYear();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId?: string) => {
+    e.preventDefault();
+    if (!targetId) {
+      if (location.pathname === '/') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        navigate('/');
+      }
+      return;
+    }
+
+    if (location.pathname === '/') {
+      const element = document.getElementById(targetId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      navigate(`/#${targetId}`);
+    }
+  };
 
   return (
     <footer className={styles.footer}>
@@ -32,7 +56,7 @@ export const Footer: React.FC = () => {
             </div>
             <p className={styles.sloganLine}>«{brandConfig.slogan}»</p>
             <p className={styles.description}>
-              Somos una joven empresa familiar dedicada a cumplir el sueño de la vivienda propia. Experiencia, compromiso y seriedad como la mejor garantía.
+              {brandConfig.about.paragraph1}
             </p>
 
             {/* Matrícula Profesional */}
@@ -49,10 +73,10 @@ export const Footer: React.FC = () => {
           <div className={styles.linksCol}>
             <h4 className={styles.colTitle}>Navegación</h4>
             <ul className={styles.linkList}>
-              <li><a href="/">Inicio</a></li>
-              <li><a href="/#propiedades">Propiedades</a></li>
-              <li><a href="/#nosotros">Nosotros</a></li>
-              <li><a href="/#contacto">Contacto</a></li>
+              <li><a href="/" onClick={(e) => handleNavClick(e)}>Inicio</a></li>
+              <li><a href="/#propiedades" onClick={(e) => handleNavClick(e, 'propiedades')}>Propiedades</a></li>
+              <li><a href="/#nosotros" onClick={(e) => handleNavClick(e, 'nosotros')}>Nosotros</a></li>
+              <li><a href="/#contacto" onClick={(e) => handleNavClick(e, 'contacto')}>Contacto</a></li>
             </ul>
           </div>
 

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './features/auth/context/AuthContext';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 import { brandConfig } from './config/brand.config';
@@ -20,6 +20,18 @@ import { AdminPropertyEdit } from './pages/AdminPropertyEdit/AdminPropertyEdit';
 
 import { FloatingWhatsApp } from './components/ui/FloatingWhatsApp';
 
+const ScrollToTop: React.FC = () => {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [pathname, hash]);
+
+  return null;
+};
+
 export const App: React.FC = () => {
   useEffect(() => {
     document.title = `${brandConfig.name} | ${brandConfig.slogan}`;
@@ -27,6 +39,7 @@ export const App: React.FC = () => {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <ScrollToTop />
         <Routes>
           {/* Rutas Públicas */}
           <Route path="/" element={<Home />} />

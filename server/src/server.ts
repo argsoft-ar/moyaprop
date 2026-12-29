@@ -11,15 +11,23 @@ app.set('trust proxy', 1);
 
 // Configuración de CORS segura
 const isAllowedOrigin = (origin: string): boolean => {
-  // Permitir dominios de producción propios (con o sin www)
-  if (origin.includes('moyapropiedades.com.ar')) return true;
-  // Permitir Vercel (subdominios .vercel.app)
-  if (origin.endsWith('.vercel.app')) return true;
-  // Permitir desarrollo local
-  if (origin.includes('localhost') || origin.includes('127.0.0.1')) return true;
   // Permitir orígenes definidos explícitamente en CLIENT_URL (soporta lista separada por comas)
-  const clientUrls = env.CLIENT_URL.split(',').map((url) => url.trim());
+  const clientUrls = env.CLIENT_URL.split(',').map((url) => url.trim()).filter(Boolean);
   if (clientUrls.includes(origin)) return true;
+
+  let hostname: string;
+  try {
+    hostname = new URL(origin).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+
+  // Permitir dominios de producción propios (con o sin subdominios)
+  if (hostname === 'moyapropiedades.com.ar' || hostname.endsWith('.moyapropiedades.com.ar')) return true;
+  // Permitir Vercel (subdominios .vercel.app)
+  if (hostname.endsWith('.vercel.app')) return true;
+  // Permitir desarrollo local
+  if (hostname === 'localhost' || hostname === '127.0.0.1') return true;
 
   return false;
 };

@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, X, AlertCircle } from 'lucide-react';
 import { adminService } from '../../features/admin/services/adminService';
 import { Property, PropertyStatus } from '../../types/property.types';
 import { PropertyTable } from '../../features/admin/components/PropertyTable/PropertyTable';
@@ -10,8 +10,10 @@ import styles from './AdminDashboard.module.css';
 export const AdminDashboard: React.FC = () => {
   const [properties, setProperties] = useState<Property[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [selectedStatus, setSelectedStatus] = useState<PropertyStatus | undefined>(undefined);
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [debouncedSearch, setDebouncedSearch] = useState<string>('');
   const [page, setPage] = useState<number>(1);
   const [meta, setMeta] = useState({ total: 0, totalPages: 1 });
   const [counts, setCounts] = useState({
@@ -28,10 +30,31 @@ export const AdminDashboard: React.FC = () => {
 
   const navigate = useNavigate();
 
-  const loadProperties = async () => {
+  // Debounce de búsqueda para actualizar automáticamente al escribir o limpiar
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const trimmed = searchTerm.trim();
+      setDebouncedSearch((prev) => {
+        if (prev !== trimmed) {
+          setPage(1);
+        }
+        return trimmed;
+      });
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  const loadProperties = useCallback(async () => {
     setIsLoading(true);
+    setErrorMessage(null);
     try {
-      const result = await adminService.getProperties(page, 20, selectedStatus, searchTerm || undefined);
+      const result = await adminService.getProperties(
+        page,
+        20,
+        selectedStatus,
+        debouncedSearch || undefined
+      );
       setProperties(result.data);
       setMeta({
         total: result.meta.total,
@@ -40,24 +63,39 @@ export const AdminDashboard: React.FC = () => {
       if (result.meta.counts) {
         setCounts(result.meta.counts);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error cargando inventario:', error);
+      setErrorMessage(
+        error.response?.data?.message || 'No se pudo cargar el inventario. Intenta nuevamente.'
+      );
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [page, selectedStatus, debouncedSearch]);
 
   useEffect(() => {
     loadProperties();
-  }, [page, selectedStatus]);
+  }, [loadProperties]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmed = searchTerm.trim();
+    if (page !== 1) setPage(1);
+    if (debouncedSearch !== trimmed) {
+      setDebouncedSearch(trimmed);
+    } else {
+      loadProperties();
+    }
+  };
+
+  const handleClearSearch = () => {
+    setSearchTerm('');
+    setDebouncedSearch('');
     setPage(1);
-    loadProperties();
   };
 
   const handleStatusChange = async (id: string, newStatus: PropertyStatus) => {
+    setErrorMessage(null);
     try {
       // Optimistic update
       setProperties((prev) =>
@@ -65,8 +103,11 @@ export const AdminDashboard: React.FC = () => {
       );
       await adminService.updateStatus(id, newStatus);
       loadProperties();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error al cambiar estado:', error);
+      setErrorMessage(
+        error.response?.data?.message || 'No se pudo actualizar el estado de la propiedad.'
+      );
       loadProperties(); // Revertir si falló
     }
   };
@@ -78,12 +119,17 @@ export const AdminDashboard: React.FC = () => {
   const handleConfirmDelete = async () => {
     if (!propertyToDelete) return;
     setIsDeleting(true);
+    setErrorMessage(null);
     try {
       await adminService.deleteProperty(propertyToDelete.id);
       setPropertyToDelete(null);
       loadProperties();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error eliminando propiedad:', error);
+      setErrorMessage(
+        error.response?.data?.message || 'No se pudo eliminar la propiedad. Intenta nuevamente.'
+      );
+      setPropertyToDelete(null);
     } finally {
       setIsDeleting(false);
     }
@@ -110,12 +156,29 @@ export const AdminDashboard: React.FC = () => {
 
       {/* Tarjetas de Métricas Rápidas */}
       <div className={styles.statsGrid}>
-        <StatCard label="Total Catálogo" value={counts.total || meta.total} />
+        <StatCard label="Total Catálogo" value={counts.total} />
         <StatCard label="Activos" value={counts.active} variant="active" />
         <StatCard label="Suspendidos" value={counts.suspended} variant="suspended" />
         <StatCard label="Reservados" value={counts.reserved} variant="reserved" />
         <StatCard label="Vendidos" value={counts.sold} variant="sold" />
       </div>
+
+      {errorMessage && (
+        <div className={styles.errorBanner} role="alert">
+          <div className={styles.errorContent}>
+            <AlertCircle size={18} />
+            <span>{errorMessage}</span>
+          </div>
+          <button
+            type="button"
+            className={styles.errorClose}
+            onClick={() => setErrorMessage(null)}
+            aria-label="Cerrar aviso"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
       {/* Barra de Filtros Rápidos */}
       <div className={styles.filterBar}>
@@ -128,6 +191,16 @@ export const AdminDashboard: React.FC = () => {
             onChange={(e) => setSearchTerm(e.target.value)}
             className={styles.searchInput}
           />
+          {searchTerm && (
+            <button
+              type="button"
+              className={styles.clearSearchBtn}
+              onClick={handleClearSearch}
+              aria-label="Limpiar búsqueda"
+            >
+              <X size={15} />
+            </button>
+          )}
         </form>
 
         <div className={styles.selectWrapper}>
@@ -181,7 +254,7 @@ export const AdminDashboard: React.FC = () => {
             <strong> "{propertyToDelete?.title}"</strong>?
           </>
         }
-        description="Esta acción eliminará la ficha técnica y todas sus fotografías de la base de datos."
+        description="Esta acción eliminará la ficha técnica y todas sus fotografías de la base de datos y almacenamiento."
         confirmLabel="Sí, eliminar definitivamente"
         cancelLabel="Cancelar"
         variant="danger"

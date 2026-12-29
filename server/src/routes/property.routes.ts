@@ -6,10 +6,20 @@ import {
   createPropertySchema,
   updatePropertySchema,
   updatePropertyStatusSchema,
-  propertyFilterSchema
+  propertyFilterSchema,
+  adminPropertyFilterSchema
 } from '../types/property.types.js';
 
 const router = Router();
+
+// ==========================================
+// Rutas Privadas Específicas (antes de /:id)
+// ==========================================
+// Listado completo de inventario (activas, suspendidas, reservadas, vendidas)
+router.get('/admin/all', authenticateToken as any, validateQuery(adminPropertyFilterSchema), PropertyController.getAdminProperties);
+
+// Detalle de inmueble para edición en el panel
+router.get('/admin/:id', authenticateToken as any, PropertyController.getAdminPropertyById);
 
 // ==========================================
 // Rutas Públicas (Clientes)
@@ -23,12 +33,6 @@ router.get('/:id', PropertyController.getPropertyById);
 // ==========================================
 // Rutas Privadas (Panel de Administración)
 // ==========================================
-// Listado completo de inventario (activas, pausadas, vendidas)
-router.get('/admin/all', authenticateToken as any, PropertyController.getAdminProperties);
-
-// Detalle de inmueble para edición en el panel
-router.get('/admin/:id', authenticateToken as any, PropertyController.getAdminPropertyById);
-
 // Crear nueva propiedad
 router.post('/', authenticateToken as any, validateBody(createPropertySchema), PropertyController.createProperty);
 

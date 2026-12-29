@@ -202,6 +202,16 @@
   color: #0f172a;
 }
 
+.disabledBtn {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.disabledBtn:hover {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
 .printBtn {
   background-color: #fff7ed;
   color: #ea580c;

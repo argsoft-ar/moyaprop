@@ -17,7 +17,9 @@ const upload = multer({
     if (file.mimetype.startsWith('image/')) {
       cb(null, true);
     } else {
-      cb(new Error('Solo se permiten archivos de imagen (JPEG, PNG, WEBP, etc.)'));
+      const error = new Error('Solo se permiten archivos de imagen (JPEG, PNG, WEBP, etc.)');
+      (error as any).statusCode = 400;
+      cb(error);
     }
   }
 });
@@ -30,9 +32,16 @@ router.post(
   UploadController.uploadImages
 );
 
-// Borrar imagen por publicId (privado)
+// Borrar imagen por query ?publicId=... (privado, seguro para IDs con "/")
 router.delete(
-  '/:publicId',
+  '/',
+  authenticateToken as any,
+  UploadController.deleteImage
+);
+
+// Borrar imagen por ruta wildcard (privado, soporta publicId con "/")
+router.delete(
+  '/*',
   authenticateToken as any,
   UploadController.deleteImage
 );

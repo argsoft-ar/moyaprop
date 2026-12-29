@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -21,7 +21,7 @@ type LoginFormData = z.infer<typeof loginSchema>;
 export const AdminLogin: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const { login } = useAuth();
+  const { login, isAuthenticated, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
 
   const {
@@ -35,6 +35,10 @@ export const AdminLogin: React.FC = () => {
       password: ''
     }
   });
+
+  if (!authLoading && isAuthenticated) {
+    return <Navigate to="/admin" replace />;
+  }
 
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
@@ -93,7 +97,7 @@ export const AdminLogin: React.FC = () => {
           <Input
             label="Correo Electrónico"
             type="email"
-            placeholder={`admin@${brandConfig.brandPrefix.toLowerCase()}${brandConfig.brandHighlight.toLowerCase()}.com`}
+            placeholder={`admin@${(brandConfig.brandPrefix + brandConfig.brandHighlight).toLowerCase().replace(/\s+/g, '')}.com`}
             leftIcon={<Mail size={18} />}
             error={errors.email?.message}
             {...register('email')}

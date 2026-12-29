@@ -32,6 +32,15 @@ export const PropertyPrint: React.FC = () => {
     fetchProperty();
   }, [id]);
 
+  useEffect(() => {
+    if (!property) return;
+    const prevTitle = document.title;
+    document.title = `Ficha - ${property.title} | ${brandConfig.name}`;
+    return () => {
+      document.title = prevTitle;
+    };
+  }, [property]);
+
   const handlePrint = () => {
     window.print();
   };
@@ -158,9 +167,9 @@ export const PropertyPrint: React.FC = () => {
                 <div className={styles.priceValue}>
                   {formatPrice(property.price, property.currency)}
                 </div>
-                {property.expenses && property.expenses > 0 && (
+                {Number(property.expenses) > 0 && (
                   <div className={styles.expensesText}>
-                    + {formatPrice(property.expenses, property.currency)} exp.
+                    + {formatPrice(property.expenses!, property.currency)} exp.
                   </div>
                 )}
               </div>
