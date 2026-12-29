@@ -34,12 +34,14 @@ export class PropertyController {
   // Admin: Listar todo el inventario
   static async getAdminProperties(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
-      const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 20;
-      const status = req.query.status as PropertyStatus | undefined;
-      const search = req.query.search as string | undefined;
+      const { page = 1, limit = 20, status, search } = req.query as any;
 
-      const result = await PropertyService.getAdminProperties(page, limit, status, search);
+      const result = await PropertyService.getAdminProperties(
+        Number(page) || 1,
+        Number(limit) || 20,
+        status as PropertyStatus | undefined,
+        search ? String(search) : undefined
+      );
       res.status(200).json({
         success: true,
         data: result.properties,

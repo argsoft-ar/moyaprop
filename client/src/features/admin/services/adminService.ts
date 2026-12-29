@@ -94,6 +94,6 @@ export const adminService = {
   },
 
   deleteImage: async (publicId: string): Promise<void> => {
-    await api.delete(`/upload/${publicId}`);
+    await api.delete('/upload', { params: { publicId } });
   }
 };

@@ -65,11 +65,11 @@ export const PropertyForm: React.FC<PropertyFormProps> = ({
       description: initialData?.description || '',
       operationType: initialData?.operationType || 'VENTA',
       propertyType: initialData?.propertyType || 'CASA',
-      price: initialData?.price || ('' as any),
+      price: initialData?.price ?? ('' as any),
       currency: initialData?.currency || 'USD',
       expenses: initialData?.expenses ?? 0,
-      totalArea: initialData?.totalArea || ('' as any),
-      coveredArea: initialData?.coveredArea || ('' as any),
+      totalArea: initialData?.totalArea ?? ('' as any),
+      coveredArea: initialData?.coveredArea ?? ('' as any),
       bedrooms: initialData?.bedrooms ?? 0,
       bathrooms: initialData?.bathrooms ?? 1,
       garages: initialData?.garages ?? 0,
@@ -145,6 +145,8 @@ export const PropertyForm: React.FC<PropertyFormProps> = ({
               <Input
                 label="Precio *"
                 type="number"
+                step="any"
+                min="0"
                 placeholder="150000"
                 error={errors.price?.message}
                 {...register('price')}
@@ -155,6 +157,8 @@ export const PropertyForm: React.FC<PropertyFormProps> = ({
           <Input
             label="Expensas (opcional)"
             type="number"
+            step="any"
+            min="0"
             placeholder="0"
             error={errors.expenses?.message}
             {...register('expenses')}
@@ -200,6 +204,8 @@ export const PropertyForm: React.FC<PropertyFormProps> = ({
           <Input
             label="Sup. Total (m²) *"
             type="number"
+            step="any"
+            min="0"
             placeholder="250"
             error={errors.totalArea?.message}
             {...register('totalArea')}
@@ -208,6 +214,8 @@ export const PropertyForm: React.FC<PropertyFormProps> = ({
           <Input
             label="Sup. Cubierta (m²) *"
             type="number"
+            step="any"
+            min="0"
             placeholder="180"
             error={errors.coveredArea?.message}
             {...register('coveredArea')}
@@ -216,6 +224,8 @@ export const PropertyForm: React.FC<PropertyFormProps> = ({
           <Input
             label="Habitaciones"
             type="number"
+            step="1"
+            min="0"
             placeholder="3"
             error={errors.bedrooms?.message}
             {...register('bedrooms')}
@@ -224,6 +234,8 @@ export const PropertyForm: React.FC<PropertyFormProps> = ({
           <Input
             label="Baños"
             type="number"
+            step="1"
+            min="0"
             placeholder="2"
             error={errors.bathrooms?.message}
             {...register('bathrooms')}
@@ -232,6 +244,8 @@ export const PropertyForm: React.FC<PropertyFormProps> = ({
           <Input
             label="Cocheras"
             type="number"
+            step="1"
+            min="0"
             placeholder="1"
             error={errors.garages?.message}
             {...register('garages')}

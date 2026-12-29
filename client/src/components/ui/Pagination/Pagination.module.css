@@ -14,3 +14,7 @@
 .center {
   justify-content: center;
 }
+
+.left {
+  justify-content: flex-start;
+}

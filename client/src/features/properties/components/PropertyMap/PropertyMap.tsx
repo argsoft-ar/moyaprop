@@ -16,13 +16,17 @@ export const PropertyMap: React.FC<PropertyMapProps> = ({
   neighborhood,
   title
 }) => {
-  // Construir la consulta de búsqueda para Google Maps
+  // Construir la consulta de búsqueda para Google Maps evitando duplicar provincia/país
+  const cityLower = city.toLowerCase();
+  const hasBuenosAires = cityLower.includes('buenos aires');
+  const hasArgentina = cityLower.includes('argentina');
+
   const searchAddressParts = [
     address,
     neighborhood || undefined,
     city,
-    'Buenos Aires',
-    'Argentina'
+    !hasBuenosAires ? 'Buenos Aires' : undefined,
+    !hasArgentina ? 'Argentina' : undefined
   ].filter(Boolean);
 
   const fullQuery = searchAddressParts.join(', ');

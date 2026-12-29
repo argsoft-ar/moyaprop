@@ -23,7 +23,8 @@ export const Pagination: React.FC<PaginationProps> = ({
 }) => {
   if (totalPages <= 1) return null;
 
-  const alignClass = align === 'center' ? styles.center : '';
+  const alignClass =
+    align === 'center' ? styles.center : align === 'left' ? styles.left : '';
 
   return (
     <div className={`${styles.pagination} ${alignClass} ${className}`.trim()}>

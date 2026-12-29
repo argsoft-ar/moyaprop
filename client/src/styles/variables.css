@@ -60,6 +60,10 @@
   --status-sold-text: #dc2626;
   --status-sold-border: #fecaca;
 
+  --status-rented-bg: #f5f3ff;
+  --status-rented-text: #6d28d9;
+  --status-rented-border: #ddd6fe;
+
   /* Feedback / Alertas */
   --color-success: #10b981;
   --color-warning: #f59e0b;

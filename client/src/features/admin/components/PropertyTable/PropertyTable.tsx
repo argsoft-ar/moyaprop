@@ -82,16 +82,26 @@ export const PropertyTable: React.FC<PropertyTableProps> = ({
 
                 <td className={styles.actionsCol}>
                   <div className={styles.actionsCell}>
-                    <a
-                      href={`/propiedad/${p.id}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={`${styles.actionBtn} ${styles.viewBtn}`}
-                      title="Ver en web pública"
-                      aria-label="Ver propiedad"
-                    >
-                      <ExternalLink size={18} />
-                    </a>
+                    {p.status === 'VENDIDA' ? (
+                      <span
+                        className={`${styles.actionBtn} ${styles.viewBtn} ${styles.disabledBtn}`}
+                        title="Propiedad vendida (oculta en la web pública)"
+                        aria-disabled="true"
+                      >
+                        <ExternalLink size={18} />
+                      </span>
+                    ) : (
+                      <a
+                        href={`/propiedad/${p.id}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`${styles.actionBtn} ${styles.viewBtn}`}
+                        title="Ver en web pública"
+                        aria-label="Ver propiedad"
+                      >
+                        <ExternalLink size={18} />
+                      </a>
+                    )}
                     <a
                       href={`/admin/imprimir/${p.id}`}
                       target="_blank"

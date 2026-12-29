@@ -2,7 +2,10 @@ import { api } from '../../../services/api';
 import { Property, PropertyFilters, PaginatedResponse } from '../../../types/property.types';
 
 export const propertyService = {
-  getPublicProperties: async (filters: PropertyFilters = {}): Promise<PaginatedResponse<Property>> => {
+  getPublicProperties: async (
+    filters: PropertyFilters = {},
+    signal?: AbortSignal
+  ): Promise<PaginatedResponse<Property>> => {
     const params = new URLSearchParams();
 
     if (filters.operationType) params.append('operationType', filters.operationType);
@@ -17,7 +20,9 @@ export const propertyService = {
     if (filters.page) params.append('page', filters.page.toString());
     if (filters.limit) params.append('limit', filters.limit.toString());
 
-    const response = await api.get<PaginatedResponse<Property>>(`/properties?${params.toString()}`);
+    const response = await api.get<PaginatedResponse<Property>>(`/properties?${params.toString()}`, {
+      signal
+    });
     return response.data;
   },
 

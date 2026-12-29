@@ -3,8 +3,10 @@ import {
   MapPin,
   Phone,
   Mail,
+  Clock,
   Send,
-  CheckCircle
+  CheckCircle,
+  MessageCircle
 } from 'lucide-react';
 import { Button } from '../../ui/Button';
 import { Input } from '../../ui/Input';
@@ -13,7 +15,7 @@ import { brandConfig } from '../../../config/brand.config';
 import styles from './ContactSection.module.css';
 
 export const ContactSection: React.FC = () => {
-  const whatsappPhone = brandConfig.contact.whatsappPhone;
+  const whatsappPhone = brandConfig.contact.whatsappPhone.replace(/\D/g, '');
 
   const [formData, setFormData] = useState({
     name: '',
@@ -23,18 +25,53 @@ export const ContactSection: React.FC = () => {
     message: ''
   });
 
+  const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [isSending, setIsSending] = useState(false);
+  const [submittedLinks, setSubmittedLinks] = useState<{ whatsappUrl: string; mailtoUrl: string } | null>(null);
+
+  const buildContactLinks = () => {
+    const cleanName = formData.name.trim();
+    const cleanPhone = formData.phone.trim();
+    const cleanEmail = formData.email.trim();
+    const cleanMessage = formData.message.trim();
+
+    const bodyText = [
+      `Hola ${brandConfig.name}, envío una consulta desde la web:`,
+      '',
+      `• Nombre: ${cleanName}`,
+      `• Teléfono: ${cleanPhone}`,
+      `• Email: ${cleanEmail}`,
+      `• Motivo: ${formData.reason}`,
+      '',
+      `Mensaje:`,
+      cleanMessage
+    ].join('\n');
+
+    const whatsappUrl = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(bodyText)}`;
+    const subject = encodeURIComponent(`[Consulta Web] ${formData.reason} - ${cleanName}`);
+    const mailtoUrl = `mailto:${brandConfig.contact.email}?subject=${subject}&body=${encodeURIComponent(bodyText)}`;
+
+    return { whatsappUrl, mailtoUrl };
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSending(true);
+    setFormError(null);
 
-    // Simular envío de consulta con feedback positivo
-    setTimeout(() => {
-      setIsSending(false);
-      setIsSubmitted(true);
-    }, 800);
+    if (
+      !formData.name.trim() ||
+      !formData.phone.trim() ||
+      !formData.email.trim() ||
+      !formData.message.trim()
+    ) {
+      setFormError('Por favor completa todos los campos obligatorios.');
+      return;
+    }
+
+    const links = buildContactLinks();
+    setSubmittedLinks(links);
+    setIsSubmitted(true);
+    window.open(links.whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -70,6 +107,7 @@ export const ContactSection: React.FC = () => {
                   <div className={styles.channelDetails}>
                     <span className={styles.channelLabel}>Ubicación</span>
                     <span className={styles.channelValue}>{brandConfig.contact.location}</span>
+                    <span className={styles.channelSub}>{brandConfig.contact.coverageArea}</span>
                   </div>
                 </div>
 
@@ -103,6 +141,17 @@ export const ContactSection: React.FC = () => {
                     <span className={styles.channelSub}>Consultas generales y tasaciones</span>
                   </div>
                 </a>
+
+                {/* 4. Horario de Atención */}
+                <div className={styles.channelItem}>
+                  <div className={styles.channelIcon}>
+                    <Clock size={22} />
+                  </div>
+                  <div className={styles.channelDetails}>
+                    <span className={styles.channelLabel}>Horario de Atención</span>
+                    <span className={styles.channelValue}>{brandConfig.contact.hours}</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -112,21 +161,41 @@ export const ContactSection: React.FC = () => {
             <div className={styles.formCard}>
               <h3 className={styles.formTitle}>Envíanos tu Consulta</h3>
               <p className={styles.formDesc}>
-                Completa el siguiente formulario y nos comunicamos a la brevedad.
+                Completa el formulario y te derivaremos a nuestro canal oficial con el mensaje listo para enviar.
               </p>
 
-              {isSubmitted ? (
+              {isSubmitted && submittedLinks ? (
                 <div className={styles.successBox}>
                   <CheckCircle size={48} className={styles.successIcon} />
-                  <h4 className={styles.successTitle}>¡Consulta recibida con éxito!</h4>
+                  <h4 className={styles.successTitle}>¡Consulta preparada con éxito!</h4>
                   <p className={styles.successMsg}>
-                    Muchas gracias por contactarte con {brandConfig.name}, {formData.name}. Hemos recibido tu mensaje y te responderemos lo antes posible.
+                    Gracias por escribirnos, {formData.name.trim()}. Si no se abrió WhatsApp automáticamente, puedes enviar tu consulta ahora por cualquiera de estos canales:
                   </p>
+                  <div className={styles.successActions}>
+                    <a
+                      href={submittedLinks.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.whatsappActionLink}
+                    >
+                      <MessageCircle size={18} />
+                      <span>Abrir en WhatsApp</span>
+                    </a>
+                    <a
+                      href={submittedLinks.mailtoUrl}
+                      className={styles.emailActionLink}
+                    >
+                      <Mail size={18} />
+                      <span>Enviar por Correo Electrónico</span>
+                    </a>
+                  </div>
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => {
                       setIsSubmitted(false);
+                      setSubmittedLinks(null);
+                      setFormError(null);
                       setFormData({
                         name: '',
                         email: '',
@@ -141,6 +210,8 @@ export const ContactSection: React.FC = () => {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className={styles.form}>
+                  {formError && <p className={styles.formError}>{formError}</p>}
+
                   <div className={styles.grid2}>
                     <Input
                       label="Nombre y Apellido *"
@@ -184,8 +255,11 @@ export const ContactSection: React.FC = () => {
                   </div>
 
                   <div className={styles.textareaWrapper}>
-                    <label className={styles.label}>Mensaje o detalle de tu búsqueda *</label>
+                    <label htmlFor="contact-message" className={styles.label}>
+                      Mensaje o detalle de tu búsqueda *
+                    </label>
                     <textarea
+                      id="contact-message"
                       rows={4}
                       placeholder="Cuéntanos qué tipo de inmueble buscas, zona de preferencia o cualquier consulta sobre una publicación..."
                       required
@@ -200,11 +274,10 @@ export const ContactSection: React.FC = () => {
                       type="submit"
                       variant="primary"
                       size="lg"
-                      isLoading={isSending}
                       leftIcon={<Send size={18} />}
                       className={styles.submitBtn}
                     >
-                      Enviar Consulta
+                      Enviar Consulta por WhatsApp
                     </Button>
                   </div>
                 </form>

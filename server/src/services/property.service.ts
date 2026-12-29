@@ -1,9 +1,10 @@
 import { Prisma, PropertyStatus } from '@prisma/client';
 import { prisma } from '../config/prisma.js';
 import { CreatePropertyDto, UpdatePropertyDto, PropertyFilterDto } from '../types/property.types.js';
+import { UploadService } from './upload.service.js';
 
 export class PropertyService {
-  // Obtener propiedades públicas (Solo ACTIVA con filtros)
+  // Obtener propiedades públicas (ACTIVA, SUSPENDIDA y RESERVADA; oculta VENDIDA)
   static async getPublicProperties(filters: PropertyFilterDto) {
     const {
       operationType,
@@ -198,10 +199,10 @@ export class PropertyService {
   static async updateProperty(id: string, data: UpdatePropertyDto) {
     const { images, ...propertyData } = data;
 
-    // Verificar si existe
-    await this.getPropertyById(id, true);
+    // Verificar si existe y guardar imágenes previas para limpiar las removidas
+    const existing = await this.getPropertyById(id, true);
 
-    return await prisma.$transaction(async (tx) => {
+    const updated = await prisma.$transaction(async (tx) => {
       // Si se proporcionaron imágenes para actualizar
       if (images !== undefined) {
         await tx.propertyImage.deleteMany({ where: { propertyId: id } });
@@ -228,9 +229,22 @@ export class PropertyService {
         }
       });
     });
+
+    if (images !== undefined) {
+      const remainingIds = new Set(images.map((img) => img.publicId));
+      const removedIds = existing.images
+        .map((img) => img.publicId)
+        .filter((pid) => !remainingIds.has(pid));
+
+      if (removedIds.length > 0) {
+        await Promise.allSettled(removedIds.map((pid) => UploadService.deleteAsset(pid)));
+      }
+    }
+
+    return updated;
   }
 
-  // Cambio rápido de estado (Activa, Pausada, Vendida, Alquilada)
+  // Cambio rápido de estado (Activa, Suspendida, Reservada, Vendida)
   static async updateStatus(id: string, status: PropertyStatus) {
     await this.getPropertyById(id, true);
 
@@ -248,10 +262,18 @@ export class PropertyService {
 
   // Eliminar propiedad
   static async deleteProperty(id: string) {
-    await this.getPropertyById(id, true);
+    const existing = await this.getPropertyById(id, true);
 
-    return await prisma.property.delete({
+    const deleted = await prisma.property.delete({
       where: { id }
     });
+
+    if (existing.images.length > 0) {
+      await Promise.allSettled(
+        existing.images.map((img) => UploadService.deleteAsset(img.publicId))
+      );
+    }
+
+    return deleted;
   }
 }

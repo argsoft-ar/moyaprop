@@ -245,7 +245,56 @@ a.channelItem:hover {
   color: #15803d;
   line-height: 1.5;
   max-width: 420px;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
+}
+
+.successActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.whatsappActionLink,
+.emailActionLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
+}
+
+.whatsappActionLink {
+  background-color: #25d366;
+  color: #ffffff;
+}
+
+.emailActionLink {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.whatsappActionLink:hover,
+.emailActionLink:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.formError {
+  background-color: var(--color-error-soft);
+  color: var(--color-error);
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 @media (max-width: 900px) {

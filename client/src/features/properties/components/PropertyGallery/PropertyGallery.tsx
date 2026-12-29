@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
 import { PropertyImage } from '../../../../types/property.types';
 import styles from './PropertyGallery.module.css';
@@ -13,6 +13,23 @@ export const PropertyGallery: React.FC<PropertyGalleryProps> = ({ images, title 
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
+  useEffect(() => {
+    setCurrentIndex(0);
+  }, [images]);
+
+  useEffect(() => {
+    if (!images || images.length <= 1) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') {
+        setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+      } else if (e.key === 'ArrowRight') {
+        setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [images]);
+
   if (!images || images.length === 0) {
     return (
       <div className={styles.emptyGallery}>
@@ -22,7 +39,7 @@ export const PropertyGallery: React.FC<PropertyGalleryProps> = ({ images, title 
     );
   }
 
-  const activeImage = images[currentIndex];
+  const activeImage = images[currentIndex] || images[0];
 
   const handlePrev = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();

@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { adminService, CreatePropertyInput } from '../../features/admin/services/adminService';
 import { Property } from '../../types/property.types';
 import { PropertyForm } from '../../features/admin/components/PropertyForm/PropertyForm';
-import { Spinner } from '../../components/ui/Spinner';
+import { Spinner, EmptyState } from '../../components/ui';
 import styles from '../AdminPropertyCreate/AdminPropertyCreate.module.css';
 
 export const AdminPropertyEdit: React.FC = () => {
@@ -58,10 +58,11 @@ export const AdminPropertyEdit: React.FC = () => {
   if (!property) {
     return (
       <div className={styles.container}>
-        <h2>Propiedad no encontrada</h2>
-        <Link to="/admin" className={styles.backLink}>
-          <ArrowLeft size={16} /> Volver al inventario
-        </Link>
+        <EmptyState
+          title="No se pudo cargar la propiedad"
+          description={errorMessage || 'La propiedad solicitada no existe o no pudo cargarse.'}
+          backLink={{ to: '/admin', label: 'Volver al inventario' }}
+        />
       </div>
     );
   }

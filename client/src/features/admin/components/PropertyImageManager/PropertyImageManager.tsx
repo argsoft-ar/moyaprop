@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Upload, Star, ArrowUp, ArrowDown, X } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import styles from './PropertyImageManager.module.css';
@@ -27,6 +27,8 @@ export const PropertyImageManager: React.FC<PropertyImageManagerProps> = ({
 }) => {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  // Rastrear imágenes subidas en esta sesión (aún no persistidas en BD) para poder limpiarlas al quitar
+  const sessionUploadedIdsRef = useRef<Set<string>>(new Set());
 
   const setUploadingState = (uploading: boolean) => {
     setIsUploading(uploading);
@@ -44,6 +46,7 @@ export const PropertyImageManager: React.FC<PropertyImageManagerProps> = ({
 
     try {
       const uploaded = await adminService.uploadImages(Array.from(files));
+      uploaded.forEach((img) => sessionUploadedIdsRef.current.add(img.publicId));
       const nextOrder = images.length;
       const newImgs = uploaded.map((img, idx) => ({
         url: img.url,
@@ -81,6 +84,11 @@ export const PropertyImageManager: React.FC<PropertyImageManagerProps> = ({
   };
 
   const handleRemoveImage = (index: number) => {
+    const removed = images[index];
+    if (removed && sessionUploadedIdsRef.current.has(removed.publicId)) {
+      sessionUploadedIdsRef.current.delete(removed.publicId);
+      adminService.deleteImage(removed.publicId).catch(() => {});
+    }
     const filtered = images.filter((_, idx) => idx !== index);
     if (filtered.length > 0 && !filtered.some((img) => img.isCover)) {
       filtered[0].isCover = true;

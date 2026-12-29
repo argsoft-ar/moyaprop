@@ -60,9 +60,9 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property }) => {
             <span className={styles.price}>
               {formatPrice(property.price, property.currency)}
             </span>
-            {property.expenses && property.expenses > 0 && (
+            {Number(property.expenses) > 0 && (
               <span className={styles.expenses}>
-                + {formatPrice(property.expenses, property.currency)} exp.
+                + {formatPrice(property.expenses!, property.currency)} exp.
               </span>
             )}
           </div>
@@ -92,7 +92,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property }) => {
             {property.bathrooms > 0 && (
               <div className={styles.featureItem} title="Baños">
                 <Bath size={16} />
-                <span>{property.bathrooms} baños</span>
+                <span>{property.bathrooms} {property.bathrooms === 1 ? 'baño' : 'baños'}</span>
               </div>
             )}
           </div>
